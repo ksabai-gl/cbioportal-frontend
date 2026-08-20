@@ -227,14 +227,14 @@ export default class LazyMobXCache<Data, Query, Metadata = any> {
     }
 
     private getMissing(queries: Query[]): Query[] {
-        const cache = this._cache;
-        const pending = this.pending;
+    const cache = this._cache;
+    const pending = this.pending;
 
-        return queries.filter(q => {
-            const key = this.queryToKey(q);
-            return !cache[key] && !pending[key];
-        });
-    }
+    return queries.filter(q => {
+        const key = this.queryToKey(q);
+        return !cache[key] && !pending[key];
+    });
+}
 
     private markPending(queries: Query[]): void {
         const pending = this.pending;
