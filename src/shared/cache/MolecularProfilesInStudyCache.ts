@@ -11,7 +11,9 @@ function queryToKey(studyId: string) {
 }
 
 function dataToKey(molecularProfiles: MolecularProfile[], studyId: string) {
-    return studyId;
+    // Prefer explicit metadata; fall back to profile.studyId when addData() omits meta.
+    // Never return undefined — object keys would coerce it to the literal "undefined".
+    return studyId || molecularProfiles?.[0]?.studyId || '';
 }
 
 async function fetch(
