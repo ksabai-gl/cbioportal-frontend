@@ -201,10 +201,6 @@ var config = {
         new ProgressBarPlugin(),
         new rspack.CopyRspackPlugin({
             patterns: [
-                {
-                    from: './src/common/common-bundle-stub.js',
-                    to: 'reactapp/common.bundle.js',
-                },
                 { from: './src/rootImages', to: 'images' },
                 { from: './src/common', to: 'common' },
                 { from: './api-e2e/json', to: 'common' },
@@ -456,7 +452,9 @@ var config = {
                 warnings: false,
             },
         },
-        server: 'https',
+        server: (process.env.CBIOPORTAL_URL || '').startsWith('https')
+            ? 'https'
+            : 'http',
         host: 'localhost',
         headers: { 'Access-Control-Allow-Origin': '*' },
         allowedHosts: 'all',
