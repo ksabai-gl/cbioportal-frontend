@@ -17,22 +17,32 @@ function dataToKey(molecularProfiles: MolecularProfile[], studyId: string) {
 async function fetch(
     studyIds: string[]
 ): Promise<AugmentedData<MolecularProfile[], string>[]> {
-    let profiles: MolecularProfile[] = await client.fetchMolecularProfilesUsingPOST(
-        {
-            molecularProfileFilter: {
-                studyIds,
-            } as MolecularProfileFilter,
-        }
-    );
+    try {
+        let profiles: MolecularProfile[] = await client.fetchMolecularProfilesUsingPOST(
+            {
+                molecularProfileFilter: {
+                    studyIds,
+                } as MolecularProfileFilter,
+            }
+        );
 
-    const profilesByStudy = _.groupBy(profiles, profile => profile.studyId);
-    return studyIds.map(studyId => {
-        const data = [profilesByStudy[studyId] || []];
-        return {
-            data,
-            meta: studyId,
-        };
-    });
+        const profilesByStudy = _.groupBy(profiles, profile => profile.studyId);
+        return studyIds.map(studyId => {
+            const data = [profilesByStudy[studyId] || []];
+            return {
+                data,
+                meta: studyId,
+            };
+        });
+    } catch (err) {
+        // Always surface a real Error with context so LazyMobXCache.markError /
+        // tryTrigger produce a diagnosable failure instead of an opaque/undefined one.
+        throw new Error(
+            `MolecularProfilesInStudyCache: failed to fetch molecular profiles for studies [${studyIds.join(
+                ', '
+            )}]: ${err instanceof Error ? err.message : String(err)}`
+        );
+    }
 }
 
 export default class MolecularProfilesInStudyCache extends LazyMobXCache<
